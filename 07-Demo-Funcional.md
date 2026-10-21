@@ -1,6 +1,6 @@
 # Demo funcional reproducible
 
-La entrega ofrece una explicación reproducible del funcionamiento como alternativa al vídeo. Este recorrido usa la instalación MariaDB de [Ejecución](https://github.com/koldoaso/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto), `DB_ENGINES=mariadb` y el catálogo `Otter` que crea el SQL de inicialización. Usa una base de prueba y comprueba que `DEMO0001` no corresponde a datos que quieras conservar.
+La entrega ofrece una explicación reproducible del funcionamiento como alternativa al vídeo. Este recorrido usa la instalación MariaDB de [Ejecución](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto), `DB_ENGINES=mariadb` y el catálogo `Otter` que crea el SQL de inicialización. Usa una base de prueba y comprueba que `DEMO0001` no corresponde a datos que quieras conservar.
 
 ## Casos de uso y criterios de evaluación
 
@@ -17,7 +17,7 @@ La entrega ofrece una explicación reproducible del funcionamiento como alternat
 ## API y persistencia
 
 1. Arranca MariaDB y la API según la guía. Confirma `GET /openapi.json` (200) y `GET /alumnos` (200, posiblemente `[]`).
-2. Ejecuta el POST de [Backend](https://github.com/koldoaso/Reto01-Omni3/wiki/04-Backend) con `id=DEMO0001`, `nombre=Ada`, `patronus=Otter`. Espera 201 y `casa=Hogwarts`.
+2. Ejecuta el POST de [Backend](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/04-Backend) con `id=DEMO0001`, `nombre=Ada`, `patronus=Otter`. Espera 201 y `casa=Hogwarts`.
 3. Consulta `GET /alumnos/DEMO0001` y `GET /alumnos?nombre=Ada`; el alumno aparece en ambas. `GET /patronus` contiene `Otter`.
 4. Edita el nombre con PUT; consulta de nuevo y comprueba `Ada Editada`.
 5. Comprueba persistencia directamente en MariaDB, desde la raíz del clon:
@@ -29,7 +29,7 @@ La entrega ofrece una explicación reproducible del funcionamiento como alternat
    Introduce la contraseña cuando el cliente la pida. Espera una fila con `DEMO0001` y `Ada Editada`.
 6. Mantén el alumno hasta completar el recorrido de clientes. La baja se realiza al final de esta página para que Android y Unity puedan consultarlo.
 
-Las peticiones se pueden ejecutar desde [Swagger local](http://127.0.0.1:8000/docs), usando los cuerpos de [Backend](https://github.com/koldoaso/Reto01-Omni3/wiki/04-Backend). En PowerShell también puedes crear y editar el alumno sin depender del tratamiento de comillas de `curl`:
+Las peticiones se pueden ejecutar desde [Swagger local](http://127.0.0.1:8000/docs), usando los cuerpos de [Backend](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/04-Backend). En PowerShell también puedes crear y editar el alumno sin depender del tratamiento de comillas de `curl`:
 
 ```powershell
 $apiUrl = 'http://127.0.0.1:8000'
@@ -48,7 +48,7 @@ Durante la integración se comprobaron con TestClient y MariaDB real los código
 ## Comprobación desde clientes
 
 - **JavaFX:** con `api.url` local y API activa, abre Estado y Alumnos. Repite alta o búsqueda de `DEMO0001` antes de borrarlo; la ficha debe mostrar origen Hogwarts. Edición y baja usan PUT/DELETE. En esta integración solo se ejecutaron sus 100 pruebas automatizadas; el recorrido de interfaz queda para una sesión gráfica.
-- **Android:** selecciona la URL de la API desde la pantalla principal, pulsa **Aplicar** y busca el alumno con red. Cierra, desconecta y vuelve a abrir: debe mostrar la copia SQLite con indicación de verificación pendiente. Tras modificar el registro en la API y reconectar, busca con el campo vacío para recargar y comprobar el nuevo nombre. El [README Android](https://github.com/koldoaso/Reto01-Omni3/blob/integration/gestorhogwartsmovil/README.md) documenta 17 pruebas unitarias y 9 instrumentadas correctas el 21/10/2026, revisión en ambas orientaciones y validaciones físicas del equipo. Es evidencia posterior al intento de integración del 20/10 que falló por memoria del AVD; no se han vuelto a ejecutar esas pruebas al editar esta Wiki.
+- **Android:** selecciona la URL de la API desde la pantalla principal, pulsa **Aplicar** y busca el alumno con red. Cierra, desconecta y vuelve a abrir: debe mostrar la copia SQLite con indicación de verificación pendiente. Tras modificar el registro en la API y reconectar, busca con el campo vacío para recargar y comprobar el nuevo nombre. El [README Android](https://github.com/dm2-ethazi/Reto01-Omni3/blob/integration/gestorhogwartsmovil/README.md) documenta 17 pruebas unitarias y 9 instrumentadas correctas el 21/10/2026, revisión en ambas orientaciones y validaciones físicas del equipo. Es evidencia posterior al intento de integración del 20/10 que falló por memoria del AVD; no se han vuelto a ejecutar esas pruebas al editar esta Wiki.
 - **Unity:** en Play, establece **API URL**, busca `Ada` y abre la ficha. La API devuelve datos del alumno; la foto del patronus no se verá con el catálogo de ejemplo porque su URL está vacía. La importación batch está comprobada en el informe de integración; el recorrido manual de esta escena no está acreditado por esa prueba.
 
 Para un recorrido entre clientes, crea el alumno con API o JavaFX, consulta desde Android y Unity, edítalo desde JavaFX y actualiza ambos clientes. La consistencia visible depende de que todos apunten a la misma URL; Android puede mostrar temporalmente su caché hasta completar la verificación.

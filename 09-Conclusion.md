@@ -22,4 +22,4 @@ La arquitectura de contrato HTTP compartido simplifica los clientes y la caché 
 
 La valoración es favorable como integración académica con un recorrido MariaDB reproducible. Para un servicio de producción siguen pendientes autenticación, autorización, observabilidad y garantías operativas. La defensa debe mostrar el recorrido implementado, explicar esas decisiones y reconocer los límites que todavía quedan abiertos.
 
-La documentación está publicada en la [Wiki del proyecto](https://github.com/koldoaso/Reto01-Omni3/wiki), cuyo repositorio Git independiente es `https://github.com/koldoaso/Reto01-Omni3.wiki.git`.
+La documentación está publicada en la [Wiki del proyecto](https://github.com/dm2-ethazi/Reto01-Omni3/wiki), cuyo repositorio Git independiente es `https://github.com/dm2-ethazi/Reto01-Omni3.wiki.git`.

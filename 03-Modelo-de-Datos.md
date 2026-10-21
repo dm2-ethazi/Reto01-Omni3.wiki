@@ -51,4 +51,4 @@ Room guarda `students` con los campos remotos más `position` para mantener el o
 
 La dirección seleccionada de la API y la dirección asociada a la última caché se guardan en preferencias locales (`ApiUrlSettings`), fuera de las tablas Room. Al cambiar de servidor, la app solo presenta la caché si corresponde a esa dirección. Se guardan textos de URL de imágenes, no los archivos de imagen.
 
-El prototipo usa `ESTUDIANTE` y un espejo SQLite propios; no se mezclan con estas tablas. Continuar: [persistencia](https://github.com/koldoaso/Reto01-Omni3/wiki/05-Persistencia-de-Datos).
+El prototipo usa `ESTUDIANTE` y un espejo SQLite propios; no se mezclan con estas tablas. Continuar: [persistencia](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/05-Persistencia-de-Datos).

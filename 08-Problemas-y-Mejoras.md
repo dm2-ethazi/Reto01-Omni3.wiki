@@ -20,4 +20,4 @@
 7. **Baja — documentación histórica.** Ajustar rutas personales y cifras de pruebas en README de componentes cuando sus autores confirmen el entorno objetivo.
 8. **Media — eventos y métricas.** Añadir registro estructurado y correlación de `request-id`, auditoría de cambios y métricas de peticiones, errores y latencia. Hoy existen registros de diagnóstico y estados HTTP, pero no un sistema de monitorización persistente ni alertas.
 
-No se atribuyen estas incidencias a experiencias personales del equipo. Son deducciones de código, compilaciones y pruebas ejecutadas durante la integración. Continuar: [conclusión](https://github.com/koldoaso/Reto01-Omni3/wiki/09-Conclusion).
+No se atribuyen estas incidencias a experiencias personales del equipo. Son deducciones de código, compilaciones y pruebas ejecutadas durante la integración. Continuar: [conclusión](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/09-Conclusion).

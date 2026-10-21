@@ -35,4 +35,4 @@ El contrato común permite reutilizar clientes sin darles credenciales de base d
 | Room sobre SQLite en Android | Lectura local sin servidor SQLite separado; transacciones y verificación de la instantánea. | La copia puede estar desactualizada y no permite editar datos remotos sin red. |
 | HTTP en los clientes | Las credenciales de base de datos se quedan en el backend. | Una exposición pública requiere añadir autenticación y TLS. |
 
-Continuar: [modelo de datos](https://github.com/koldoaso/Reto01-Omni3/wiki/03-Modelo-de-Datos) · [backend](https://github.com/koldoaso/Reto01-Omni3/wiki/04-Backend).
+Continuar: [modelo de datos](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/03-Modelo-de-Datos) · [backend](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/04-Backend).

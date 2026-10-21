@@ -1,28 +1,28 @@
 # Reto01 · Omni3 — Gestor Hogwarts
 
-Esta Wiki documenta la rama [`integration` de Reto01-Omni3](https://github.com/koldoaso/Reto01-Omni3/tree/integration). El proyecto reúne una API de alumnado distribuido y tres clientes. El prototipo histórico permanece en `prototipo/` como implementación distinta. La base de código revisada para esta edición es el commit [`d48eb92`](https://github.com/koldoaso/Reto01-Omni3/commit/d48eb92b5665f01b9eb27eac5ad000d27f331ff8).
+Esta Wiki documenta la rama [`integration` de Reto01-Omni3](https://github.com/dm2-ethazi/Reto01-Omni3/tree/integration). El proyecto reúne una API de alumnado distribuido y tres clientes. El prototipo histórico permanece en `prototipo/` como implementación distinta. La base de código revisada para esta edición es el commit [`d48eb92`](https://github.com/dm2-ethazi/Reto01-Omni3/commit/d48eb92b5665f01b9eb27eac5ad000d27f331ff8).
 
 ## Repositorio de entrega
 
-El código se encuentra en `https://github.com/koldoaso/Reto01-Omni3.git` y esta documentación en el repositorio independiente `https://github.com/koldoaso/Reto01-Omni3.wiki.git`. Ambos pertenecen al mismo proyecto; `.wiki` se intercala antes de `.git`.
+El código se encuentra en `https://github.com/dm2-ethazi/Reto01-Omni3.git` y esta documentación en el repositorio independiente `https://github.com/dm2-ethazi/Reto01-Omni3.wiki.git`. Ambos pertenecen al mismo proyecto; `.wiki` se intercala antes de `.git`.
 
 ```bash
-git clone https://github.com/koldoaso/Reto01-Omni3.wiki.git
+git clone https://github.com/dm2-ethazi/Reto01-Omni3.wiki.git
 ```
 
 La entrega documental es esta única Wiki: portada y nueve apartados, con índice lateral y créditos al pie. La carpeta `docs/wiki` del código conserva una copia de lectura, no un segundo proyecto. Los nombres `_Sidebar.md` y `_Footer.md` son los archivos especiales que GitHub usa para mostrar esos elementos en todas las páginas.
 
 ## Recorrido recomendado
 
-1. [Descripción del proyecto](https://github.com/koldoaso/Reto01-Omni3/wiki/01-Descripcion-del-Proyecto): problema, objetivo y alcance.
-2. [Arquitectura del sistema](https://github.com/koldoaso/Reto01-Omni3/wiki/02-Arquitectura-del-Sistema): esquema, responsabilidades y decisiones.
-3. [Modelo de datos](https://github.com/koldoaso/Reto01-Omni3/wiki/03-Modelo-de-Datos): entidades, relaciones y datos almacenados o calculados.
-4. [Backend](https://github.com/koldoaso/Reto01-Omni3/wiki/04-Backend): endpoints, validaciones, flujo, eventos y métricas.
-5. [Persistencia de datos](https://github.com/koldoaso/Reto01-Omni3/wiki/05-Persistencia-de-Datos): motores, almacenamiento, recuperación e integridad.
-6. [Ejecución del proyecto](https://github.com/koldoaso/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto): requisitos y arranque desde cero.
-7. [Demo funcional](https://github.com/koldoaso/Reto01-Omni3/wiki/07-Demo-Funcional): casos, resultados esperados y guion de exposición.
-8. [Problemas y mejoras](https://github.com/koldoaso/Reto01-Omni3/wiki/08-Problemas-y-Mejoras): dificultades y prioridades pendientes.
-9. [Conclusión](https://github.com/koldoaso/Reto01-Omni3/wiki/09-Conclusion): aprendizajes y valoración técnica.
+1. [Descripción del proyecto](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/01-Descripcion-del-Proyecto): problema, objetivo y alcance.
+2. [Arquitectura del sistema](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/02-Arquitectura-del-Sistema): esquema, responsabilidades y decisiones.
+3. [Modelo de datos](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/03-Modelo-de-Datos): entidades, relaciones y datos almacenados o calculados.
+4. [Backend](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/04-Backend): endpoints, validaciones, flujo, eventos y métricas.
+5. [Persistencia de datos](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/05-Persistencia-de-Datos): motores, almacenamiento, recuperación e integridad.
+6. [Ejecución del proyecto](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto): requisitos y arranque desde cero.
+7. [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional): casos, resultados esperados y guion de exposición.
+8. [Problemas y mejoras](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/08-Problemas-y-Mejoras): dificultades y prioridades pendientes.
+9. [Conclusión](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/09-Conclusion): aprendizajes y valoración técnica.
 
 ## Evidencias disponibles al 21/10/2026
 
@@ -34,6 +34,6 @@ La entrega documental es esta única Wiki: portada y nueve apartados, con índic
 | Unity | Importación batch con Editor 6000.3.25f1 correcta; la escena no se recorrió manualmente. |
 | Cinco motores a la vez | Pendiente: la rama principal no incluye esquemas y semillas compatibles para Oracle, H2, HSQLDB y Derby. |
 
-Las evidencias de API, JavaFX y Unity proceden del [informe de integración del 20/10/2026](https://github.com/koldoaso/Reto01-Omni3/blob/integration/docs/integration-audit.md). La actualización Android procede de su [README versionado](https://github.com/koldoaso/Reto01-Omni3/blob/integration/gestorhogwartsmovil/README.md). Esta edición de la Wiki no vuelve a ejecutar las pruebas de los componentes.
+Las evidencias de API, JavaFX y Unity proceden del [informe de integración del 20/10/2026](https://github.com/dm2-ethazi/Reto01-Omni3/blob/integration/docs/integration-audit.md). La actualización Android procede de su [README versionado](https://github.com/dm2-ethazi/Reto01-Omni3/blob/integration/gestorhogwartsmovil/README.md). Esta edición de la Wiki no vuelve a ejecutar las pruebas de los componentes.
 
-La documentación describe el alcance implementado y sus límites. La demostración mínima reproducible utiliza MariaDB; la ejecución gráfica conjunta de los tres clientes y la puesta en marcha completa de cinco motores requieren las comprobaciones indicadas en [demo](https://github.com/koldoaso/Reto01-Omni3/wiki/07-Demo-Funcional) y [mejoras](https://github.com/koldoaso/Reto01-Omni3/wiki/08-Problemas-y-Mejoras).
+La documentación describe el alcance implementado y sus límites. La demostración mínima reproducible utiliza MariaDB; la ejecución gráfica conjunta de los tres clientes y la puesta en marcha completa de cinco motores requieren las comprobaciones indicadas en [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) y [mejoras](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/08-Problemas-y-Mejoras).

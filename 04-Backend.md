@@ -17,7 +17,7 @@ La aplicación principal es `api/src/proyecto_reto1/main.py` (FastAPI). `main_ta
 
 ## Ejemplos reproducibles
 
-Con la [instalación MariaDB local](https://github.com/koldoaso/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto) y la API en `:8000`:
+Con la [instalación MariaDB local](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto) y la API en `:8000`:
 
 ```bash
 curl http://127.0.0.1:8000/openapi.json
@@ -74,6 +74,6 @@ Para una comprobación manual de estado y duración desde Windows puede usarse:
 curl.exe -s -o NUL -w "HTTP %{http_code} | %{time_total} segundos\n" http://127.0.0.1:8000/alumnos
 ```
 
-En Bash sustituye `curl.exe` por `curl` y `NUL` por `/dev/null`. Es una medición puntual desde el cliente; no se ha establecido un objetivo de rendimiento ni un resultado de carga. La evolución propuesta es registrar eventos estructurados con identificador de petición y medir peticiones, errores y latencia por ruta, según se recoge en [mejoras](https://github.com/koldoaso/Reto01-Omni3/wiki/08-Problemas-y-Mejoras).
+En Bash sustituye `curl.exe` por `curl` y `NUL` por `/dev/null`. Es una medición puntual desde el cliente; no se ha establecido un objetivo de rendimiento ni un resultado de carga. La evolución propuesta es registrar eventos estructurados con identificador de petición y medir peticiones, errores y latencia por ruta, según se recoge en [mejoras](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/08-Problemas-y-Mejoras).
 
-Continuar: [persistencia](https://github.com/koldoaso/Reto01-Omni3/wiki/05-Persistencia-de-Datos) · [demo](https://github.com/koldoaso/Reto01-Omni3/wiki/07-Demo-Funcional).
+Continuar: [persistencia](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/05-Persistencia-de-Datos) · [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional).

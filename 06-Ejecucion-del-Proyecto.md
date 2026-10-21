@@ -19,11 +19,11 @@ Para comprobar API y persistencia basta con Git, Docker y Python. Los clientes s
 ## 1. Clonar y preparar MariaDB
 
 ```bash
-git clone -b integration https://github.com/koldoaso/Reto01-Omni3.git
+git clone -b integration https://github.com/dm2-ethazi/Reto01-Omni3.git
 cd Reto01-Omni3
 ```
 
-La entrega documentada está en la rama [`integration`](https://github.com/koldoaso/Reto01-Omni3/tree/integration), no en el contenido de la rama predeterminada `main`. Ejecuta los comandos siguientes desde la raíz de ese clon, salvo donde se indique un cambio de carpeta.
+La entrega documentada está en la rama [`integration`](https://github.com/dm2-ethazi/Reto01-Omni3/tree/integration), no en el contenido de la rama predeterminada `main`. Ejecuta los comandos siguientes desde la raíz de ese clon, salvo donde se indique un cambio de carpeta.
 
 En PowerShell:
 
@@ -114,7 +114,7 @@ Abre `Omni3_Hogwarts_Unity/` con Unity Editor 6000.3.25f1. Carga `Assets/Scenes/
 
 ## 6. Evaluación y parada
 
-Realiza los casos de la [demo funcional](https://github.com/koldoaso/Reto01-Omni3/wiki/07-Demo-Funcional): alta, listado, filtro, ficha, edición, consulta en clientes y baja. Comprueba los resultados HTTP indicados y la fila SQL para diferenciar una respuesta de interfaz de una escritura persistida.
+Realiza los casos de la [demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional): alta, listado, filtro, ficha, edición, consulta en clientes y baja. Comprueba los resultados HTTP indicados y la fila SQL para diferenciar una respuesta de interfaz de una escritura persistida.
 
 Al terminar, detén Uvicorn con `Ctrl+C`, cierra los clientes y ejecuta `docker compose stop mariadb` desde la raíz del clon. Los datos permanecen en el volumen; el siguiente `docker compose up -d mariadb` lo reutiliza. No hace falta eliminar volúmenes para repetir la demo.
 
@@ -127,4 +127,4 @@ Al terminar, detén Uvicorn con `Ctrl+C`, cierra los clientes y ejecuta `docker 
 - Android/Unity no muestran imagen: el ejemplo `Otter` tiene URL vacía; proporciona una URL real y autorizada para comprobar imágenes.
 - El prototipo usa otra API y otras tablas. Sus instrucciones están en `prototipo/README.md` y no son pasos de esta instalación.
 
-Continuar: [demo funcional](https://github.com/koldoaso/Reto01-Omni3/wiki/07-Demo-Funcional).
+Continuar: [demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional).

@@ -8,7 +8,7 @@ El problema técnico es que el alumnado está repartido entre Oracle, MariaDB, H
 
 Ofrecer un punto de acceso común al alumnado y reutilizarlo desde escritorio, móvil y Unity. El objetivo funcional es consultar y gestionar registros desde JavaFX, consultar una copia disponible sin conexión desde Android y explorar fichas y patronus desde Unity. El objetivo técnico es separar interfaz, contrato HTTP y persistencia, manteniendo visible la procedencia de los datos.
 
-El recorrido mínimo de evaluación consiste en crear un alumno en MariaDB mediante la API, consultarlo desde los clientes, modificarlo, comprobar la persistencia y eliminarlo. La [demo](https://github.com/koldoaso/Reto01-Omni3/wiki/07-Demo-Funcional) concreta los resultados esperados y los límites de lo comprobado.
+El recorrido mínimo de evaluación consiste en crear un alumno en MariaDB mediante la API, consultarlo desde los clientes, modificarlo, comprobar la persistencia y eliminarlo. La [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) concreta los resultados esperados y los límites de lo comprobado.
 
 ## Funciones implementadas
 
@@ -22,4 +22,4 @@ El recorrido mínimo de evaluación consiste en crear un alumno en MariaDB media
 
 La rama integrada deja una ruta de demostración **MariaDB + API + clientes**. La configuración de cinco motores aparece en el código de la API, pero la rama actual no aporta esquemas `ALUMNOS` compatibles ni semillas para los cuatro motores restantes. La Wiki no supone que el prototipo los sustituya: usa otra arquitectura y otra tabla. No hay autenticación ni autorización en los endpoints de alumnado; despliegue expuesto a Internet requeriría ambas. La imagen del patronus de ejemplo queda vacía porque no se suministró una imagen verificable.
 
-Continuar: [arquitectura](https://github.com/koldoaso/Reto01-Omni3/wiki/02-Arquitectura-del-Sistema) · [ejecución](https://github.com/koldoaso/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto).
+Continuar: [arquitectura](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/02-Arquitectura-del-Sistema) · [ejecución](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto).
