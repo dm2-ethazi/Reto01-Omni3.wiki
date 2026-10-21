@@ -6,4 +6,4 @@ Hay una ruta funcional verificada para **MariaDB + FastAPI**: instalación de de
 
 La arquitectura de contrato HTTP compartido simplifica los clientes y la caché SQLite aporta lectura móvil sin red. El coste principal aparece en la persistencia distribuida: esquemas heterogéneos, configuración por entorno y escrituras sin transacción global. El siguiente paso técnico debe ser hacer reproducibles los otros cuatro motores y automatizar una prueba de integración conjunta antes de presentar el sistema como completamente operativo.
 
-El estado de publicación de la Wiki se comprueba en el [informe de entrega del repositorio](https://github.com/koldoaso/Reto01-Omni3/tree/integration) cuando la rama esté publicada.
+La documentación está publicada en la [Wiki del proyecto](https://github.com/koldoaso/Reto01-Omni3/wiki), cuyo repositorio Git independiente es `https://github.com/koldoaso/Reto01-Omni3.wiki.git`.
