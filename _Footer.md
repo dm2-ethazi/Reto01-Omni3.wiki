@@ -4,4 +4,4 @@
 
 **Tecnologías:** Python 3.14, FastAPI, Pydantic, Uvicorn, MariaDB, Oracle, H2, HSQLDB, Derby, Java/JavaFX, Maven, Kotlin, Android, Room/SQLite, Gradle, Unity/C#, Docker Compose y Git.
 
-[Código de la entrega: integration](https://github.com/dm2-ethazi/Reto01-Omni3/tree/integration) · [Inicio de la Wiki](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/Home)
+[Código de la entrega: main](https://github.com/dm2-ethazi/Reto01-Omni3/tree/main) · [Inicio de la Wiki](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/Home)

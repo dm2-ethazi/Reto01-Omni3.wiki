@@ -24,10 +24,10 @@ curl http://127.0.0.1:8000/openapi.json
 curl http://127.0.0.1:8000/alumnos
 curl 'http://127.0.0.1:8000/alumnos?nombre=Ada'
 curl http://127.0.0.1:8000/patronus
-curl -i -X POST http://127.0.0.1:8000/alumnos -H 'Content-Type: application/json' -d '{"id":"DEMO0001","nombre":"Ada","apellido":"Demo","sexo":"M","patronus":"Otter"}'
-curl http://127.0.0.1:8000/alumnos/DEMO0001
-curl -i -X PUT http://127.0.0.1:8000/alumnos/DEMO0001 -H 'Content-Type: application/json' -d '{"nombre":"Ada Editada"}'
-curl -i -X DELETE http://127.0.0.1:8000/alumnos/DEMO0001
+curl -i -X POST http://127.0.0.1:8000/alumnos -H 'Content-Type: application/json' -d '{"id":"12345678Z","nombre":"Ada","apellido":"Demo","sexo":"M","patronus":"Otter"}'
+curl http://127.0.0.1:8000/alumnos/12345678Z
+curl -i -X PUT http://127.0.0.1:8000/alumnos/12345678Z -H 'Content-Type: application/json' -d '{"nombre":"Ada Editada"}'
+curl -i -X DELETE http://127.0.0.1:8000/alumnos/12345678Z
 ```
 
 En PowerShell, usa `curl.exe` en lugar de `curl` para evitar alias de versiones antiguas. No repitas el POST con el mismo DNI sin borrarlo: responderá 409. Si `DB_ENGINES` contiene un motor sin esquema o no disponible, las lecturas responderán 503.
@@ -67,6 +67,8 @@ Las operaciones de negocio se atienden durante la petición HTTP. No hay un bus 
 | Fallo de persistencia o verificación Android | Registro Logcat con etiqueta `R01-PERSISTENCE`. | Logcat de Android Studio. |
 
 La API no persiste una auditoría de altas, cambios y bajas; tampoco implementa contadores, histogramas de latencia, panel de métricas ni `/metrics`. JavaFX genera una cabecera `request-id`, pero el backend no la propaga ni la registra de forma correlacionada. La cantidad de alumnos y la fecha de verificación de Android describen datos y sincronización local, no una monitorización del servidor.
+
+El fichero JavaFX tampoco es una auditoría completa: registra arranque, configuración, avisos y fallos de red, pero no todas las operaciones correctas ni los errores HTTP. Las trazas conservan detalles originales sin un filtro general de datos sensibles. No debe afirmarse que los logs actuales permiten reconstruir toda la actividad.
 
 Para una comprobación manual de estado y duración desde Windows puede usarse:
 

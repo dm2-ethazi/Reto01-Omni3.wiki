@@ -2,6 +2,8 @@
 
 Los modelos proceden de `api/src/proyecto_reto1/db/base.py`, las consultas de `db/mariadb.py` y la persistencia móvil de `gestorhogwartsmovil/.../data/StudentDatabase.kt`. El DDL versionado para el recorrido MariaDB está en `database/mariadb/01_schema.sql`.
 
+El modelo JavaFX incluye `version`, `actualizadoEn` y `activo`, pero la API principal no persiste esos metadatos ni implementa concurrencia optimista o baja lógica. El DTO HTTP asigna versión 0 y activo verdadero; el modelo normaliza la versión a 1. Son valores del cliente y no garantías del servidor. El identificador de la API admite de 1 a 10 caracteres, mientras que el formulario JavaFX exige ocho cifras y una letra mayúscula.
+
 ```mermaid
 erDiagram
   ALUMNOS {

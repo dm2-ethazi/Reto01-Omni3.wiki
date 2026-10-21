@@ -1,6 +1,6 @@
 # Reto01 · Omni3 — Gestor Hogwarts
 
-Esta Wiki documenta la rama [`integration` de Reto01-Omni3](https://github.com/dm2-ethazi/Reto01-Omni3/tree/integration). El proyecto reúne una API de alumnado distribuido y tres clientes. El prototipo histórico permanece en `prototipo/` como implementación distinta. La base de código revisada para esta edición es el commit [`d48eb92`](https://github.com/dm2-ethazi/Reto01-Omni3/commit/d48eb92b5665f01b9eb27eac5ad000d27f331ff8).
+Esta Wiki documenta la entrega integrada en [`main` de Reto01-Omni3](https://github.com/dm2-ethazi/Reto01-Omni3/tree/main), preparada originalmente en `integration`. El proyecto reúne una API de alumnado distribuido y tres clientes. El prototipo histórico permanece en `prototipo/` como implementación distinta. La revisión JavaFX del 21/10/2026 corresponde a la base de código [`d8c26cb`](https://github.com/dm2-ethazi/Reto01-Omni3/commit/d8c26cbf5f430ad76754037d9aa492d28fac2f6a); las evidencias anteriores se conservan en el informe de integración.
 
 ## Repositorio de entrega
 
@@ -10,7 +10,7 @@ El código se encuentra en `https://github.com/dm2-ethazi/Reto01-Omni3.git` y es
 git clone https://github.com/dm2-ethazi/Reto01-Omni3.wiki.git
 ```
 
-La entrega documental es esta única Wiki: portada y nueve apartados, con índice lateral y créditos al pie. La carpeta `docs/wiki` del código conserva una copia de lectura, no un segundo proyecto. Los nombres `_Sidebar.md` y `_Footer.md` son los archivos especiales que GitHub usa para mostrar esos elementos en todas las páginas.
+La documentación general se mantiene en esta Wiki: portada y nueve apartados, con índice lateral y créditos al pie. No existe una copia duplicada en `docs/wiki`. El repositorio de código conserva los README, contratos e informes específicos. Los nombres `_Sidebar.md` y `_Footer.md` son los archivos especiales que GitHub usa para mostrar esos elementos en todas las páginas.
 
 ## Recorrido recomendado
 
@@ -29,11 +29,15 @@ La entrega documental es esta única Wiki: portada y nueve apartados, con índic
 | Componente | Resultado en este entorno |
 |---|---|
 | API y MariaDB | CRUD real con TestClient y contenedor aislado: `200, 200, 201, 200, 200, 204, 404`. |
-| JavaFX | Compila y pasa 100 pruebas Maven tras corregir `Ventanas.java`. No se abrió la interfaz gráfica. |
+| JavaFX | `mvn verify` correcto: 100 pruebas y JAR generado. Javadoc generado; Site omite un informe por incompatibilidad de plugins. Las cuatro vistas cargaron desde el JAR en ES/EU/EN. El equipo confirma pruebas manuales en dispositivos; Docker no se probó en esta revisión. |
 | Android | El README del componente documenta APK, 17 pruebas unitarias, lint y 9 instrumentadas correctas el 21/10/2026; también recoge pruebas físicas del equipo. Sustituye el resultado incompleto del intento de integración anterior. |
-| Unity | Importación batch con Editor 6000.3.25f1 correcta; la escena no se recorrió manualmente. |
+| Unity | Importación batch con Editor 6000.3.25f1 correcta. El registro de integración no incluye una sesión Play; las pruebas manuales comunicadas por el equipo se recogen debajo. |
 | Cinco motores a la vez | Pendiente: la rama principal no incluye esquemas y semillas compatibles para Oracle, H2, HSQLDB y Derby. |
 
-Las evidencias de API, JavaFX y Unity proceden del [informe de integración del 20/10/2026](https://github.com/dm2-ethazi/Reto01-Omni3/blob/integration/docs/integration-audit.md). La actualización Android procede de su [README versionado](https://github.com/dm2-ethazi/Reto01-Omni3/blob/integration/gestorhogwartsmovil/README.md). Esta edición de la Wiki no vuelve a ejecutar las pruebas de los componentes.
+El equipo confirma pruebas manuales en dispositivos. El [registro de validación manual](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/manual-validation.md) recoge las pruebas físicas Android en Redmi Note 11 y Redmi Pad SE y la cobertura documentada del resto de comprobaciones.
 
-La documentación describe el alcance implementado y sus límites. La demostración mínima reproducible utiliza MariaDB; la ejecución gráfica conjunta de los tres clientes y la puesta en marcha completa de cinco motores requieren las comprobaciones indicadas en [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) y [mejoras](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/08-Problemas-y-Mejoras).
+Las evidencias de API y Unity proceden del [informe de integración del 20/10/2026](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/integration-audit.md). La actualización Android procede de su [README versionado](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/gestorhogwartsmovil/README.md). La [revisión de JavaFX del 21/10/2026](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/javafx-review.md) identifica el entorno de las comprobaciones posteriores, realizadas antes de esta corrección documental. Editar la Wiki no implica repetir pruebas.
+
+El [contrato técnico de JavaFX](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/gestorhogwartsjavafx/docs/00-contrato-tecnico.md) exige funciones todavía pendientes. Su matriz diferencia requisitos originales e implementación; esta documentación no acredita que el cliente haya aprobado esos cambios de alcance.
+
+La documentación describe el alcance implementado y sus límites. La demostración mínima reproducible utiliza MariaDB; el alcance de la prueba conjunta de los tres clientes debe detallarse y la puesta en marcha completa de cinco motores conserva los pendientes indicados en [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) y [mejoras](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/08-Problemas-y-Mejoras).

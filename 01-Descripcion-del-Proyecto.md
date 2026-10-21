@@ -22,4 +22,6 @@ El recorrido mínimo de evaluación consiste en crear un alumno en MariaDB media
 
 La rama integrada deja una ruta de demostración **MariaDB + API + clientes**. La configuración de cinco motores aparece en el código de la API, pero la rama actual no aporta esquemas `ALUMNOS` compatibles ni semillas para los cuatro motores restantes. La Wiki no supone que el prototipo los sustituya: usa otra arquitectura y otra tabla. No hay autenticación ni autorización en los endpoints de alumnado; despliegue expuesto a Internet requeriría ambas. La imagen del patronus de ejemplo queda vacía porque no se suministró una imagen verificable.
 
+La implementación actual no completa todos los requisitos del contrato JavaFX de referencia: faltan control de concurrencia con estado previo, baja lógica de alumnos nuevos, `/health`, conectores y sincronización. El tema visual también difiere del diseño original. Estas diferencias se recogen en el [contrato anotado](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/gestorhogwartsjavafx/docs/00-contrato-tecnico.md); no se ha acreditado una modificación de requisitos aprobada por el cliente.
+
 Continuar: [arquitectura](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/02-Arquitectura-del-Sistema) · [ejecución](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto).

@@ -1,6 +1,8 @@
 # Instalación y ejecución
 
-Esta guía ofrece primero el recorrido que se verificó en Windows 10: **MariaDB + API + clientes**. Requisitos probados el 20/10/2026: Docker 29.7.2, MariaDB 11.8, Python 3.14.7, JDK 21.0.12, Maven 3.9.16 y SDK Android 37. El proyecto Unity declara Editor **6000.3.25f1**. Otros sistemas pueden funcionar, pero no se comprobaron en esta integración.
+Esta guía propone el recorrido **MariaDB + API + clientes**. La integración del 20/10/2026 verificó API y persistencia real, compilaciones y pruebas de componentes, sin completar una sesión gráfica conjunta. Su entorno documentado fue Windows 10, Docker 29.7.2, MariaDB 11.8, Python 3.14.7, JDK 21.0.12, Maven 3.9.16 y SDK Android 37. La revisión JavaFX del 21/10 usó Windows 11, Oracle JDK 25.0.2 y Maven 3.9.16. Unity declara Editor **6000.3.25f1**. No se ha repetido aquí el recorrido completo en otros sistemas.
+
+El equipo confirma pruebas manuales en dispositivos. El [registro de validación manual](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/manual-validation.md) recoge las pruebas físicas Android en Redmi Note 11 y Redmi Pad SE y la cobertura documentada del resto de comprobaciones.
 
 ## Requisitos por componente
 
@@ -9,7 +11,7 @@ Esta guía ofrece primero el recorrido que se verificó en Windows 10: **MariaDB
 | Descarga | Git y acceso a Internet para clonar y descargar dependencias. |
 | MariaDB | Docker con Docker Compose y motor en ejecución; puerto 3306 libre. |
 | API | Python 3.14 o superior, `pip` y puerto 8000 libre. No requiere JVM si solo se activa MariaDB. |
-| JavaFX | JDK 17 o superior, Maven y sesión gráfica; la integración documenta pruebas con JDK 21. |
+| JavaFX | JDK 17 o superior, Maven 3.9+ instalado por separado o disponible en el IDE y sesión gráfica. Comprobado con JDK 21 en integración y JDK 25.0.2 en la revisión posterior. |
 | Android | Android Studio, SDK 37 y wrapper Gradle incluido; el archivo `gradle-daemon-jvm.properties` solicita JDK 25 para el daemon. Dispositivo Android 7.0/API 24 o superior. |
 | Unity | Unity Hub y Editor 6000.3.25f1 con soporte para la plataforma de destino. |
 | Scripts PowerShell | PowerShell 7 para `scripts/check-api.ps1`; en Bash se pueden usar las peticiones `curl` equivalentes. |
@@ -19,11 +21,11 @@ Para comprobar API y persistencia basta con Git, Docker y Python. Los clientes s
 ## 1. Clonar y preparar MariaDB
 
 ```bash
-git clone -b integration https://github.com/dm2-ethazi/Reto01-Omni3.git
+git clone --branch main https://github.com/dm2-ethazi/Reto01-Omni3.git
 cd Reto01-Omni3
 ```
 
-La entrega documentada está en la rama [`integration`](https://github.com/dm2-ethazi/Reto01-Omni3/tree/integration), no en el contenido de la rama predeterminada `main`. Ejecuta los comandos siguientes desde la raíz de ese clon, salvo donde se indique un cambio de carpeta.
+La entrega actual está en [`main`](https://github.com/dm2-ethazi/Reto01-Omni3/tree/main); `integration` conserva la rama donde se preparó la integración original. Ejecuta los comandos siguientes desde la raíz del clon de `main`, salvo donde se indique un cambio de carpeta.
 
 En PowerShell:
 
@@ -82,13 +84,17 @@ En PowerShell 7, `./scripts/check-api.ps1` valida OpenAPI y muestra la cantidad 
 ## 3. Cliente JavaFX
 
 ```powershell
-Copy-Item gestorhogwartsjavafx/config.properties.example gestorhogwartsjavafx/config.properties
+Push-Location gestorhogwartsjavafx
+Copy-Item config.properties.example config.properties
 # Cambia api.url a http://127.0.0.1:8000
-mvn -f gestorhogwartsjavafx/pom.xml test
-mvn -f gestorhogwartsjavafx/pom.xml javafx:run
+mvn verify
+mvn javafx:run
+Pop-Location
 ```
 
-En Bash usa `cp` y `mvn` con las mismas rutas. Requiere JDK 17+ y Maven; JavaFX se descarga con Maven. Alternativamente define `GESTOR_API_URL=http://127.0.0.1:8000` sin archivo. La interfaz gráfica requiere sesión de escritorio. El README específico contiene detalles de controles y traducciones, pero algunas rutas históricas a `tools/apache-maven...` ya no están en esta rama.
+En Bash, entra con `cd gestorhogwartsjavafx`, copia la plantilla con `cp`, configura `api.url` y ejecuta los mismos comandos `mvn`; al cerrar vuelve con `cd ..`. Ejecutar desde la carpeta del módulo permite localizar allí `config.properties`. JavaFX se descarga con Maven; no hay Maven ni wrapper incluidos en este módulo. También se admite la variable `GESTOR_API_URL` en lugar del fichero.
+
+Para distribuir el JAR generado, desde la carpeta del módulo ejecuta `java -jar target/gestorhogwartsjavafx-1.0.0.jar`. La configuración puede estar en el directorio de trabajo o junto al JAR; reinicia el cliente después de cambiarla. La revisión del 21/10 comprobó empaquetado y carga de vistas, no el recorrido gráfico completo ni Docker. El [README JavaFX](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/gestorhogwartsjavafx/README.md) contiene las instrucciones de Javadoc y Site; este último genera el sitio con un informe omitido por incompatibilidad de plugins.
 
 ## 4. Cliente Android
 
