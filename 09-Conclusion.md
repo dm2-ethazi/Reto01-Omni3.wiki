@@ -4,6 +4,6 @@ La solución principal permite mostrar un recorrido verificable desde las cuatro
 
 La documentación actual aporta archivos versionados para preparar las fuentes, comandos desde la raíz y casos conocidos con resultados esperados. Distingue un contenedor arrancado de una fuente preparada, una copia central de la caché Android y una prueba de componente de una prueba conjunta.
 
-La evidencia del 12/11/2026 acredita las pruebas API y la demo HTTP descritas en [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional). La evaluación final debe contrastar también la ejecución y los registros de la versión entregada; no se presupone por la existencia de tests JavaFX.
+La evidencia del 12/11/2026 acredita las pruebas API y la demo HTTP descritas en [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional). El [registro de pruebas manuales](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/manual-validation.md) recoge la confirmación del equipo y muestra qué resultados se visualizaron en Android y Unity.
 
 **Equipo Omni3:** Koldo, Henri y Jairo. El índice y los créditos se conservan en todas las páginas.

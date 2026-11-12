@@ -11,6 +11,6 @@
 
 La wiki anterior describía el estado de octubre. Sus afirmaciones de que no había semillas, SQLite central, cola, control de versiones o validación de PUT ya no describen `main`. Los informes históricos conservan fecha y contexto; no se usan como instrucciones actuales.
 
-Límites: la sincronización puede ser temporal; `FAILED` requiere intervención; las imágenes externas pueden fallar; Ngrok depende de un túnel activo. La demostración gráfica completa y el reinicio deben registrarse para la versión presentada. No se afirma que actualizar la documentación otorgue automáticamente una calificación.
+Límites: la sincronización puede ser temporal; `FAILED` requiere intervención; las imágenes externas pueden fallar; Ngrok depende de un túnel activo. El [registro de clientes](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/manual-validation.md) recoge las pruebas manuales y las capturas del 12/11. La demo HTTP de esa fecha se ejecutó sin reiniciar los servicios.
 
 La revisión se limita a ADAT y documentación de ejecución: no reabre la evaluación de los clientes ya aprobados.

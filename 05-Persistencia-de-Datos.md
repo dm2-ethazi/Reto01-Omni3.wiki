@@ -23,6 +23,8 @@ Invoke-RestMethod http://127.0.0.1:8000/connectors
 
 El seeder informa `lectura=203/212/267/303` según el motor. Es repetible y conserva ediciones; los conteos pueden variar si se han hecho bajas o altas de históricos. La migración de UUID antiguos se completa mediante `start-local.ps1`, que también retira sus copias centrales obsoletas e importa los DNI actuales. No usar el seeder aislado como sustituto de ese proceso de migración.
 
+El cargador vuelve a insertar los históricos de semilla ausentes del origen. Si se ha dado de baja uno de esos históricos, su copia central inactiva puede causar un conflicto en la siguiente importación. Para reiniciar una instalación usada y comprobar lo que conserva, sigue el apartado de persistencia de la demo antes de volver a ejecutar el cargador.
+
 La instalación compartida conserva `local.env` y `central.sqlite3` en `%LOCALAPPDATA%/Omni3/R01/`; el proyecto Compose es `r01-adat-validation`. Otros clones reutilizan las credenciales verificadas y la misma SQLite. No regenerar claves sobre volúmenes existentes. `api/data/local-environment.json` indica las rutas efectivas sin publicar contraseñas.
 
 Antes de escribir, la API reserva en SQLite una tarea `PREPARED`. Tras confirmar la fuente, pasa a `PENDING` y refresca las copias. Las reservas abandonadas se recuperan consultando el estado real del origen. Cinco fallos automáticos dejan `FAILED`; un reintento administrativo puede relanzarla. La cola es persistente y tiene capacidad limitada; si no puede reservar, rechaza la escritura antes de tocar la fuente.

@@ -21,7 +21,7 @@ Entrada: `proyecto_reto1.main:app`. Swagger en `/docs`, contrato JSON en `/opena
 | `POST /admin/retry` | Reintento administrativo global. |
 | `GET /admin/coherence` | Conteos, huellas y divergencias de ambas centrales. |
 
-Los ejemplos comunes usan **`Otter`**, presente en el catálogo inicial y en el seeder actual. Antes del alta, la demo consulta `/patronus`; no utiliza un nombre inventado ni traducido. El recorrido ejecutable está en [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) y es el mismo al que enlaza el README.
+Los ejemplos comunes usan **`Otter`**, presente en el catálogo inicial y en el seeder actual. Durante el arranque, `start-local.ps1` consulta `GET /patronus`. La demo envía `Otter` en el alta y comprueba que la API devuelve 201. El recorrido ejecutable está en [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) y es el mismo al que enlaza el README.
 
 Validaciones: DNI de ocho cifras y letra mayúscula; nombre de 2–80 caracteres tras recortar espacios; sexo H/M/S o nulo; Patronus del catálogo en POST y PUT. Un histórico importado puede carecer de Patronus, aunque la semilla actual lo completa. PUT no permite cambiar ID, origen, tipo, casa ni activo.
 

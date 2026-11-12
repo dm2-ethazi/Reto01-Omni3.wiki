@@ -35,7 +35,7 @@ Resultado esperado: `/health` identifica **R01**, las dos centrales están `ok` 
 
 La configuración efectiva está referenciada en `api/data/local-environment.json`. Todos los clones del mismo usuario comparten credenciales, volúmenes y SQLite. Si existe una API anterior, detén ese proceso antes de la primera migración; el arranque rechaza otra instalación en el puerto 8000. No copies plantillas ni cambies contraseñas para reparar un volumen existente.
 
-Para posteriores arranques:
+Para volver a preparar las fuentes e importar sus datos, repite el arranque siguiente. Si ya has dado de baja un histórico de semilla o quieres comprobar la persistencia, usa el [reinicio sin carga de datos](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional#3-persistencia-tras-reinicio).
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-local.ps1 -NoJava

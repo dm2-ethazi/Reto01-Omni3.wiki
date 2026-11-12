@@ -11,5 +11,6 @@
 - **Uso y evaluación**
   - [Ejecución](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto)
   - [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional)
+  - [Capturas de validación](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/Capturas-de-validacion)
   - [Problemas y mejoras](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/08-Problemas-y-Mejoras)
   - [Conclusión](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/09-Conclusion)

@@ -20,7 +20,7 @@ Wiki de la aplicación principal en [`main`](https://github.com/dm2-ethazi/Reto0
 - Demo HTTP real: **18 comprobaciones correctas**, incluidas las cuatro fuentes, importación, ambas centrales, validación, conflicto y baja lógica.
 - Estado: Oracle 203, H2 212, HSQLDB 267, Derby 303; centrales disponibles y coherentes en la instalación revisada.
 - Las caídas y el reinicio no se repitieron hoy. Se incluye el procedimiento y se enlaza la evidencia histórica con su fecha.
-- Las pruebas JavaFX son evidencia del cliente, no de toda la solución. No se presenta una sesión gráfica conjunta como ejecutada en esta revisión.
+- El equipo ha probado JavaFX, Android y Unity. Las [cinco capturas de validación](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/Capturas-de-validacion) documentan la carga de las fuentes, el estado R01 en JavaFX, el registro de Aamir en JavaFX y Android y la búsqueda de Luna en Unity.
 
 [Informe de demo](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/evidence/wiki-demo-adat-2026-11-12.json) · [README principal](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/README.md) · [README API](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/api/README.md) · [Registro manual](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/manual-validation.md)
 
