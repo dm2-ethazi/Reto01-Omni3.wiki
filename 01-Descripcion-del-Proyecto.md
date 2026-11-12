@@ -1,27 +1,13 @@
 # Descripción del proyecto
 
-**Reto01 · Omni3 / Gestor Hogwarts** permite consultar alumnado almacenado en varias bases de datos mediante una API REST común. El cliente JavaFX ofrece consulta y altas, ediciones y bajas; Android se centra en la consulta y en conservar una copia SQLite para uso sin conexión; Unity ofrece búsqueda y ficha con patronus. El nombre y los tres participantes proceden del README de la rama `javafxapp`.
+**R01 · Omni3 / Gestor Hogwarts** reúne una API Python y tres clientes HTTP: JavaFX gestiona alumnado; Android consulta y conserva una caché Room; Unity busca y presenta fichas e imágenes. Esta revisión documental corresponde a `main`, a 12/11/2026, y atiende el feedback de documentación del 23/10/2026.
 
-El problema técnico es que el alumnado está repartido entre Oracle, MariaDB, H2, HSQLDB y Derby. La API presenta una representación `Alumno` única y etiqueta la fuente como `casa`. La solución evita que cada cliente abra conexiones a los cinco motores. El público inmediato son los participantes y evaluadores del reto académico; no hay evidencia de despliegue público estable.
+La aplicación principal es **`api/src/proyecto_reto1/main.py`**, entrada `proyecto_reto1.main:app`. Integra Oracle/Ravenclaw, H2/Hufflepuff, HSQLDB/Slytherin y Derby/Gryffindor. MariaDB conserva nuevos y una vista central de históricos; SQLite central mantiene una copia de lectura y una cola persistente. Room Android es otra base, situada en el cliente.
 
-## Objetivo del proyecto
+El flujo evaluable es leer mediante un conector, importar a MariaDB y SQLite y consultar después por la API. Basta demostrar casos seleccionados: no se exige replicar íntegramente las cuatro fuentes. El arranque de demo importa los 985 históricos por comodidad.
 
-Ofrecer un punto de acceso común al alumnado y reutilizarlo desde escritorio, móvil y Unity. El objetivo funcional es consultar y gestionar registros desde JavaFX, consultar una copia disponible sin conexión desde Android y explorar fichas y patronus desde Unity. El objetivo técnico es separar interfaz, contrato HTTP y persistencia, manteniendo visible la procedencia de los datos.
+La referencia aceptada es la **propuesta v6**, según la confirmación del equipo. Sus reglas de persistencia, concurrencia y fallos se documentan en [Backend](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/04-Backend) y [Persistencia](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/05-Persistencia-de-Datos).
 
-El recorrido mínimo de evaluación consiste en crear un alumno en MariaDB mediante la API, consultarlo desde los clientes, modificarlo, comprobar la persistencia y eliminarlo. La [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) concreta los resultados esperados y los límites de lo comprobado.
+`prototipo/` conserva otra implementación, con backend, infraestructura y tablas propios (`ESTUDIANTE`). No se ejecuta ni se necesita en esta instalación. Sus tests y funciones no prueban el funcionamiento de `api/`. Tampoco se usa `main_tareas.py` como entrada del servicio principal.
 
-## Funciones implementadas
-
-- API: listar, filtrar por prefijo de nombre, consultar por DNI, crear en MariaDB, editar y borrar donde exista el DNI, y leer catálogo de patronus.
-- JavaFX: pantallas de estado y alumnado, formularios CRUD y traducciones castellano/euskera/inglés; depende de la API.
-- Android: listado, búsqueda, ficha y caché Room con verificación al reconectar; depende de `GET /alumnos` para datos remotos.
-- Unity: escena `PatronusDirectory`, búsqueda por nombre y ficha con imagen si la URL existe; depende de `GET /alumnos` y `GET /alumnos/{dni}`.
-- `prototipo/`: otra solución FastAPI con sincronización y esquema `ESTUDIANTE`, conservada para trazabilidad. Sus rutas y tablas no forman parte del contrato de la API principal.
-
-## Alcance y límites
-
-La rama integrada deja una ruta de demostración **MariaDB + API + clientes**. La configuración de cinco motores aparece en el código de la API, pero la rama actual no aporta esquemas `ALUMNOS` compatibles ni semillas para los cuatro motores restantes. La Wiki no supone que el prototipo los sustituya: usa otra arquitectura y otra tabla. No hay autenticación ni autorización en los endpoints de alumnado; despliegue expuesto a Internet requeriría ambas. La imagen del patronus de ejemplo queda vacía porque no se suministró una imagen verificable.
-
-La implementación actual no completa todos los requisitos del contrato JavaFX de referencia: faltan control de concurrencia con estado previo, baja lógica de alumnos nuevos, `/health`, conectores y sincronización. El tema visual también difiere del diseño original. Estas diferencias se recogen en el [contrato anotado](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/gestorhogwartsjavafx/docs/00-contrato-tecnico.md); no se ha acreditado una modificación de requisitos aprobada por el cliente.
-
-Continuar: [arquitectura](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/02-Arquitectura-del-Sistema) · [ejecución](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto).
+Empieza por [Ejecución](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto) y continúa con la [demo con datos conocidos](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional).

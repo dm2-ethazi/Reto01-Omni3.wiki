@@ -1,29 +1,32 @@
-# Persistencia de datos
+# Persistencia y preparación de las cuatro fuentes
 
-## API y bases de datos
+Levantar contenedores no basta: **el seeder crea/prepara `ALUMNOS`, carga los datos versionados y verifica su lectura**. No se necesitan los archivos originales de Downloads ni el SQL de `prototipo/`.
 
-La configuración está en `api/.env`, leída por `pydantic-settings` en `config.py`. `DB_ENGINES` admite `oracle,mariadb,h2,hsqldb,derby`. MariaDB usa PyMySQL; Oracle, `oracledb`; H2, HSQLDB y Derby, `jaydebeapi`/JPype con los JAR de `api/jars/`. Cada repositorio implementa listado, búsqueda, lectura, edición y borrado; **solo MariaDB** implementa creación y catálogo de patronus.
+| Fuente | Casa | DDL compatible | Datos esperados en instalación limpia |
+|---|---|---|---:|
+| Oracle | Ravenclaw | [oracle.sql](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/database/origins/oracle.sql) | 203 |
+| H2 | Hufflepuff | [h2.sql](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/database/origins/h2.sql) | 212 |
+| HSQLDB | Slytherin | [hsqldb.sql](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/database/origins/hsqldb.sql) | 267 |
+| Derby | Gryffindor | [derby.sql](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/database/origins/derby.sql) | 303 |
 
-El DDL `database/mariadb/01_schema.sql` crea `ALUMNOS` y `PATRONUS_IMG` para una instalación nueva de MariaDB con Docker Compose. La entrada `Otter` permite validar POST sin suponer que exista una imagen. Un volumen ya existente no vuelve a ejecutar `docker-entrypoint-initdb.d`: aplica el SQL de forma explícita tras revisar los datos existentes. No se borra el volumen para forzar la inicialización.
+Archivos necesarios: [compose.yaml](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/compose.yaml), [semillas](https://github.com/dm2-ethazi/Reto01-Omni3/tree/main/database/origins/data), [seed-origins.py](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/scripts/seed-origins.py), [plantilla compartida](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/api/.env.demo.example) y [local-environment.py](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/scripts/local-environment.py). MariaDB inicializa su esquema desde [01_schema.sql](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/database/mariadb/01_schema.sql) en volúmenes nuevos; la API prepara/migra sus columnas centrales al arrancar.
 
-En la rama de la API no existen migraciones ni DDL para Oracle, H2, HSQLDB y Derby. El `compose.yaml` raíz levanta los motores, pero arrancar servidores **no** crea la tabla `ALUMNOS`. El prototipo trae SQL de `ESTUDIANTE`, incompatible con la consulta `SELECT ID, NOMBRE, APELLIDO, SEXO, PATRONUS, IMAGEN FROM ALUMNOS` de esta API; no debe aplicarse como si fuera su migración.
+La [instalación completa](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto) ejecuta todos esos pasos. Para repetir únicamente la preparación de fuentes desde la raíz, tras haber creado el entorno compartido:
 
-## Cliente Android
+```powershell
+$local = Get-Content api/data/local-environment.json -Raw | ConvertFrom-Json
+docker compose --env-file $local.env_file -p $local.compose_project up -d --wait --wait-timeout 240
+& api/.venv/Scripts/python.exe scripts/seed-origins.py --env-file $local.env_file
+if ($LASTEXITCODE -ne 0) { throw 'No se completó la preparación de fuentes.' }
+Invoke-RestMethod http://127.0.0.1:8000/connectors
+```
 
-Room/SQLite guarda una instantánea completa de `GET /alumnos` en `students` y el tiempo de sincronización en `sync_state`. La escritura se hace en transacción y se vuelve a leer para comprobar igualdad. Al iniciar, una instantánea anterior puede mostrarse sin red; su estado indica que no se pudo verificar. Android no es la fuente de verdad y no sincroniza modificaciones locales hacia el servidor. El esquema versionado (`app/schemas/.../1.json`) permite comprobar cambios futuros.
+El seeder informa `lectura=203/212/267/303` según el motor. Es repetible y conserva ediciones; los conteos pueden variar si se han hecho bajas o altas de históricos. La migración de UUID antiguos se completa mediante `start-local.ps1`, que también retira sus copias centrales obsoletas e importa los DNI actuales. No usar el seeder aislado como sustituto de ese proceso de migración.
 
-La instantánea conserva cantidad, campos y orden de la colección completa. Al sustituirla se eliminan las filas que ya no devuelve el servidor; por eso esta operación no debe recibir una respuesta filtrada o paginada. Si la escritura o su comprobación falla, no se anuncia una nueva sincronización correcta. Las preferencias asocian la copia con la URL del servidor para evitar presentar datos de otra API como si pertenecieran a la seleccionada.
+La instalación compartida conserva `local.env` y `central.sqlite3` en `%LOCALAPPDATA%/Omni3/R01/`; el proyecto Compose es `r01-adat-validation`. Otros clones reutilizan las credenciales verificadas y la misma SQLite. No regenerar claves sobre volúmenes existentes. `api/data/local-environment.json` indica las rutas efectivas sin publicar contraseñas.
 
-## Justificación del diseño
+Antes de escribir, la API reserva en SQLite una tarea `PREPARED`. Tras confirmar la fuente, pasa a `PENDING` y refresca las copias. Las reservas abandonadas se recuperan consultando el estado real del origen. Cinco fallos automáticos dejan `FAILED`; un reintento administrativo puede relanzarla. La cola es persistente y tiene capacidad limitada; si no puede reservar, rechaza la escritura antes de tocar la fuente.
 
-El modelo relacional permite identificar alumnos mediante una clave primaria y reutilizar un catálogo de patronus con nombre único. Los adaptadores convierten las filas de cada motor al mismo modelo HTTP. MariaDB concentra las altas y el catálogo para que esas operaciones tengan una fuente definida; no implica que exista una transacción distribuida con el resto de motores.
+Si MariaDB cae, las consultas usan SQLite y devuelven `desde_cache=true` y `X-Data-Source: sqlite-cache`. Los nuevos no admiten escrituras durante esa caída. Un histórico confirmado en su origen puede conservar un refresco pendiente hacia MariaDB. No se promete atomicidad entre bases.
 
-Las escrituras MariaDB usan `commit` explícito y las consultas emplean parámetros SQL. El volumen Docker conserva las tablas al detener o recrear el contenedor. En móvil, SQLite evita instalar un servidor local y las transacciones Room permiten guardar colección y fecha conjuntamente. Separar fuente remota y caché permite mostrar datos sin red, a cambio de distinguir su antigüedad y estado de verificación. El diseño actual no incluye copias de seguridad automáticas ni una política de retención de auditoría.
-
-## Integridad y operaciones
-
-`ALUMNOS.ID` y `PATRONUS_IMG.NOM_ENG` son únicos en el DDL MariaDB. No existe FK física entre `PATRONUS` y el catálogo; el POST valida el nombre, pero el PUT no lo valida. La actualización y eliminación en varios motores se realiza secuencialmente, sin confirmación distribuida ni compensación automática. Es un riesgo conocido para datos duplicados entre fuentes.
-
-DELETE elimina físicamente las filas de `ALUMNOS`; no hay columna de baja lógica ni comparación de versión en PUT. Esto difiere del contrato JavaFX de referencia. Los campos `activo` y `version` del cliente no cambian la operación SQL del backend.
-
-Para usar solo el recorrido verificado, copia `api/.env.local.example` a `api/.env` y mantén `DB_ENGINES=mariadb`; iguala usuario, contraseña, base y puerto con el `.env` de Compose. Los archivos `.env` locales deben permanecer fuera de Git; las plantillas contienen valores de ejemplo que hay que sustituir. Esta indicación no equivale a auditar todo el historial del repositorio. Continuar: [modelo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/03-Modelo-de-Datos) · [ejecución](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto).
+Conservar los volúmenes y SQLite al reiniciar. No usar `docker compose down -v` como paso de instalación o recuperación: elimina los datos que se quiere demostrar que persisten. La [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) distingue la prueba de reinicio de las pruebas de caída.

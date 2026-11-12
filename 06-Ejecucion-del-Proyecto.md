@@ -1,136 +1,64 @@
-# Instalación y ejecución
+# Ejecución desde un clon limpio
 
-Esta guía propone el recorrido **MariaDB + API + clientes**. La integración del 20/10/2026 verificó API y persistencia real, compilaciones y pruebas de componentes, sin completar una sesión gráfica conjunta. Su entorno documentado fue Windows 10, Docker 29.7.2, MariaDB 11.8, Python 3.14.7, JDK 21.0.12, Maven 3.9.16 y SDK Android 37. La revisión JavaFX del 21/10 usó Windows 11, Oracle JDK 25.0.2 y Maven 3.9.16. Unity declara Editor **6000.3.25f1**. No se ha repetido aquí el recorrido completo en otros sistemas.
-
-El equipo confirma pruebas manuales en dispositivos. El [registro de validación manual](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/docs/manual-validation.md) recoge las pruebas físicas Android en Redmi Note 11 y Redmi Pad SE y la cobertura documentada del resto de comprobaciones.
-
-## Requisitos por componente
-
-| Componente | Requisitos |
-|---|---|
-| Descarga | Git y acceso a Internet para clonar y descargar dependencias. |
-| MariaDB | Docker con Docker Compose y motor en ejecución; puerto 3306 libre. |
-| API | Python 3.14 o superior, `pip` y puerto 8000 libre. No requiere JVM si solo se activa MariaDB. |
-| JavaFX | JDK 17 o superior, Maven 3.9+ instalado por separado o disponible en el IDE y sesión gráfica. Comprobado con JDK 21 en integración y JDK 25.0.2 en la revisión posterior. |
-| Android | Android Studio, SDK 37 y wrapper Gradle incluido; el archivo `gradle-daemon-jvm.properties` solicita JDK 25 para el daemon. Dispositivo Android 7.0/API 24 o superior. |
-| Unity | Unity Hub y Editor 6000.3.25f1 con soporte para la plataforma de destino. |
-| Scripts PowerShell | PowerShell 7 para `scripts/check-api.ps1`; en Bash se pueden usar las peticiones `curl` equivalentes. |
-
-Para comprobar API y persistencia basta con Git, Docker y Python. Los clientes se abren por separado; no es necesario instalar los tres para validar el CRUD HTTP.
-
-## 1. Clonar y preparar MariaDB
-
-```bash
-git clone --branch main https://github.com/dm2-ethazi/Reto01-Omni3.git
-cd Reto01-Omni3
-```
-
-La entrega actual está en [`main`](https://github.com/dm2-ethazi/Reto01-Omni3/tree/main); `integration` conserva la rama donde se preparó la integración original. Ejecuta los comandos siguientes desde la raíz del clon de `main`, salvo donde se indique un cambio de carpeta.
-
-En PowerShell:
+Requisitos en Windows: Docker Desktop iniciado con Compose y contenedores Linux, **Python 3.11+ de 64 bits** accesible como `python`, **JDK 21+ de 64 bits** para los conectores JDBC y PowerShell. La primera ejecución necesita Internet. Los scripts resuelven las dependencias JDBC configuradas; no se usa el prototipo.
 
 ```powershell
-Copy-Item .env.example .env
-# Edita .env: fija MARIADB_ROOT_PASSWORD y MARIADB_PASSWORD propios.
-docker compose up -d mariadb
-docker compose ps mariadb
+git clone https://github.com/dm2-ethazi/Reto01-Omni3.git
+Set-Location Reto01-Omni3
+git switch main
 ```
 
-Espera a que MariaDB figure como `healthy`. Si no arranca, consulta `docker compose logs mariadb`. En un clon nuevo, `ALUMNOS` empieza vacía y `PATRONUS_IMG` contiene `Otter`.
-
-En Bash: `cp .env.example .env` y los mismos comandos Docker. `compose.yaml` exige también las variables Oracle al interpolar, aunque solo se arranque MariaDB; los valores de ejemplo las proporcionan. El montaje `database/mariadb/01_schema.sql` crea tablas en un **volumen nuevo**. En uno existente, comprueba `SHOW TABLES` y aplica ese SQL de forma manual sin borrar datos.
-
-## 2. Configurar y arrancar API
-
-En PowerShell:
+Desde esa raíz, pega este bloque para preparar las cinco bases y la API principal:
 
 ```powershell
-Copy-Item api/.env.local.example api/.env
-# Edita api/.env: usuario, contraseña, base y puerto deben coincidir con Compose.
-py -3.14 -m venv api/.venv
-& api/.venv/Scripts/python.exe -m pip install -e ./api
-& api/.venv/Scripts/python.exe -m uvicorn proyecto_reto1.main:app --host 127.0.0.1 --port 8000
+& {
+    $ErrorActionPreference = 'Stop'
+    if (!(Test-Path ./compose.yaml)) { throw 'Ejecuta desde la raíz Reto01-Omni3.' }
+    Push-Location ./api
+    try {
+        python -m venv .venv
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear api/.venv.' }
+    } finally { Pop-Location }
+    & ./api/.venv/Scripts/python.exe -m pip install --upgrade pip
+    if ($LASTEXITCODE -ne 0) { throw 'Falló pip.' }
+    & ./api/.venv/Scripts/python.exe -m pip install -e ./api --group ./api/pyproject.toml:dev
+    if ($LASTEXITCODE -ne 0) { throw 'Falló la instalación de dependencias.' }
+    powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-local.ps1 -NoJava
+    if ($LASTEXITCODE -ne 0) { throw 'Revisa el error de arranque y api/data/local-*.log.' }
+    Invoke-RestMethod http://127.0.0.1:8000/health
+}
 ```
 
-La correspondencia de configuración para una API ejecutada en el equipo anfitrión es:
+`start-local.ps1 -NoJava` prepara la configuración compartida, espera los motores, crea/carga las cuatro tablas de origen con el seeder, inicia Uvicorn, importa los históricos y espera la coherencia central. `-NoJava` omite únicamente abrir JavaFX. No requiere tener un JAR compilado.
 
-| `api/.env` | Valor o correspondencia |
-|---|---|
-| `DB_ENGINES` | `mariadb` |
-| `MARIADB_HOST` | `127.0.0.1` |
-| `MARIADB_PORT` | `3306`, puerto publicado por `compose.yaml`; el valor por defecto del código es distinto, por lo que debe indicarse. |
-| `MARIADB_DATABASE` | Mismo nombre que en `.env` raíz; el ejemplo usa `r01_central`. |
-| `MARIADB_USER` | Mismo usuario que en `.env` raíz. |
-| `MARIADB_PASSWORD` | Misma contraseña que en `.env` raíz. |
+Resultado esperado: `/health` identifica **R01**, las dos centrales están `ok` y los cuatro conectores leen 203, 212, 267 y 303 registros en una instalación limpia. Swagger queda en `http://127.0.0.1:8000/docs`. Los conteos centrales pueden incluir registros inactivos de pruebas/migraciones: no exigir que su total sea exactamente 985.
 
-La configuración se debe guardar antes de arrancar Uvicorn; si la cambias después, detén y vuelve a iniciar el proceso. La API lee específicamente `api/.env`; Compose lee el `.env` raíz.
+La configuración efectiva está referenciada en `api/data/local-environment.json`. Todos los clones del mismo usuario comparten credenciales, volúmenes y SQLite. Si existe una API anterior, detén ese proceso antes de la primera migración; el arranque rechaza otra instalación en el puerto 8000. No copies plantillas ni cambies contraseñas para reparar un volumen existente.
 
-En Bash, usa esta secuencia y edita `api/.env` antes de crear el entorno:
-
-```bash
-cp api/.env.local.example api/.env
-# Editar api/.env con los valores anteriores antes de continuar.
-python3.14 -m venv api/.venv
-api/.venv/bin/python -m pip install -e ./api
-api/.venv/bin/python -m uvicorn proyecto_reto1.main:app --host 127.0.0.1 --port 8000
-```
-
-Se puede usar `uv sync` desde `api/` si se instala uv, pero no es obligatorio.
-
-En otra terminal: `curl http://127.0.0.1:8000/openapi.json` comprueba el proceso; `curl http://127.0.0.1:8000/alumnos` comprueba la conexión y el esquema. `/docs` ofrece Swagger. Si `/alumnos` devuelve 503, revisa `DB_ENGINES`, credenciales y tablas.
-
-En PowerShell 7, `./scripts/check-api.ps1` valida OpenAPI y muestra la cantidad de alumnos. Abre [Swagger local](http://127.0.0.1:8000/docs) para probar las operaciones con **Try it out** y **Execute**. Un listado `[]` con HTTP 200 es el resultado esperado antes de crear el primer alumno.
-
-## 3. Cliente JavaFX
+Para posteriores arranques:
 
 ```powershell
-Push-Location gestorhogwartsjavafx
-Copy-Item config.properties.example config.properties
-# Cambia api.url a http://127.0.0.1:8000
-mvn verify
-mvn javafx:run
-Pop-Location
+powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-local.ps1 -NoJava
 ```
 
-En Bash, entra con `cd gestorhogwartsjavafx`, copia la plantilla con `cp`, configura `api.url` y ejecuta los mismos comandos `mvn`; al cerrar vuelve con `cd ..`. Ejecutar desde la carpeta del módulo permite localizar allí `config.properties`. JavaFX se descarga con Maven; no hay Maven ni wrapper incluidos en este módulo. También se admite la variable `GESTOR_API_URL` en lugar del fichero.
+La plantilla publica MariaDB en 33306, Oracle en 31521, H2 en 39092 (consola 38082), HSQLDB en 39001 y Derby en 31527. Una instalación migrada puede conservar otros puertos. Usa los del archivo efectivo; los clientes solo necesitan la URL HTTP de la API.
 
-Para distribuir el JAR generado, desde la carpeta del módulo ejecuta `java -jar target/gestorhogwartsjavafx-1.0.0.jar`. La configuración puede estar en el directorio de trabajo o junto al JAR; reinicia el cliente después de cambiarla. La revisión del 21/10 comprobó empaquetado y carga de vistas, no el recorrido gráfico completo ni Docker. El [README JavaFX](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/gestorhogwartsjavafx/README.md) contiene las instrucciones de Javadoc y Site; este último genera el sitio con un informe omitido por incompatibilidad de plugins.
+## Clientes y dirección de la API
 
-## 4. Cliente Android
+**JavaFX:** el [bloque completo del README](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/README.md#copiar-y-pegar-montar-y-ejecutar-desde-la-raíz) compila mediante Maven en Docker y llama al mismo script sin `-NoJava`. Pasa explícitamente la URL local al cliente. El [paquete Windows](https://github.com/dm2-ethazi/Reto01-Omni3/releases/tag/v2.0.1) contiene el JAR y `config.properties`; extrae todo. La configuración del JAR se resuelve por `-Dgestor.api.url`, `GESTOR_API_URL` o `api.url` en `config.properties`. La cabecera de Ngrok está implementada; el túnel y la API deben estar activos.
 
-Abre `gestorhogwartsmovil/` en Android Studio con SDK 37 y un dispositivo o emulador API 24+. La rama actual trae una URL inicial de túnel HTTPS en `app/build.gradle.kts`; su disponibilidad no es un requisito de esta demo. En la pantalla principal, escribe **`http://10.0.2.2:8000`** en **URL de la API** y pulsa **Aplicar** para conectar el emulador estándar con el equipo anfitrión. La elección se conserva al reiniciar.
+**Android:** abre `gestorhogwartsmovil/` en Android Studio según su [README](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/gestorhogwartsmovil/README.md). En el emulador usa `http://10.0.2.2:8000`. En un dispositivo físico usa una dirección del servidor accesible desde ese dispositivo o el túnel. La URL se puede editar en la app.
 
-También puedes definir esa dirección inicial al compilar:
+**Unity:** abre `Omni3_Hogwarts_Unity/` con Unity **6000.3.25f1**, carga `Assets/Scenes/PatronusDirectory.unity` y pulsa Play. Tanto el componente serializado de la escena como el valor por defecto de `PatronusApiClient` usan inicialmente **`https://curator-caliber-magma.ngrok-free.dev`**. No se garantiza que ese túnel permanezca activo.
 
-```powershell
-$env:ANDROID_HOME = 'RUTA_A_TU_ANDROID_SDK'
-cd gestorhogwartsmovil
-.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug -Pomni3ApiUrl=http://10.0.2.2:8000
-```
+Para local, escribe `http://127.0.0.1:8000` en **API URL** y pulsa Enter o sal del campo. El texto local que aparece al vaciarlo es solo un *placeholder*: vaciar el campo **no cambia** el servidor activo. El cambio dura esa sesión; el valor inicial de una nueva ejecución procede de la escena. Unity no lee `.env`. Esta explicación coincide con el [README Unity](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/Omni3_Hogwarts_Unity/README.md) y `ApiUrlField.Start/ChangeUrl`.
 
-En Bash usa `./gradlew` y `export ANDROID_HOME=...`. También se admite `GESTOR_API_URL` durante la compilación. La propiedad Gradle tiene prioridad sobre esa variable; una dirección guardada desde la interfaz sustituye el valor inicial de `BuildConfig`. El APK queda en `app/build/outputs/apk/debug/`: instálalo en el dispositivo o usa **Run** desde Android Studio. Con un emulador conectado, `./gradlew.bat :app:connectedDebugAndroidTest` ejecuta las pruebas instrumentadas; no equivale a las pruebas unitarias.
+## Diagnóstico
 
-Para un dispositivo físico, establece en el campo de URL una IP LAN del equipo, por ejemplo `http://192.168.1.20:8000`, ajustándola a tu red. Ejecuta la API con `--host 0.0.0.0` en una red local de prueba y permite el puerto 8000 en el cortafuegos. `127.0.0.1` en el móvil apunta al propio móvil y `10.0.2.2` solo corresponde al emulador.
+- Contenedores levantados pero conectores vacíos: revisar salida de `seed-origins.py`; hacen falta las tablas y datos, no solo los servidores.
+- Autenticación rechazada: revisar el `local.env` efectivo y la instalación anterior, sin borrar volúmenes.
+- Fallo JDBC: comprobar JDK 21+ de 64 bits y los logs de preparación.
+- Ngrok devuelve texto/HTML: comprobar la URL base y, con herramientas HTTP, enviar `ngrok-skip-browser-warning: 1`.
+- Imagen ausente: comprobar la URL individual; no todos los Patronus tienen imagen disponible.
 
-## 5. Cliente Unity
-
-Abre `Omni3_Hogwarts_Unity/` con Unity Editor 6000.3.25f1. Carga `Assets/Scenes/PatronusDirectory.unity` y ejecuta Play. En el campo **API URL**, introduce `http://127.0.0.1:8000` si el Editor y la API están en el mismo equipo; confirma la edición saliendo del campo. Después escribe un prefijo de nombre existente y abre la ficha.
-
-`ApiUrlField` acepta direcciones HTTP/HTTPS y restaura la anterior si el texto es inválido. El cambio se aplica en esa sesión; para fijar el valor inicial edita `apiBaseUrl` en el componente `PatronusApiClient` del Inspector antes de Play. Unity no lee el `.env` de la API. Se conservan todos los `.meta` para mantener referencias de recursos.
-
-## 6. Evaluación y parada
-
-Realiza los casos de la [demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional): alta, listado, filtro, ficha, edición, consulta en clientes y baja. Comprueba los resultados HTTP indicados y la fila SQL para diferenciar una respuesta de interfaz de una escritura persistida.
-
-Al terminar, detén Uvicorn con `Ctrl+C`, cierra los clientes y ejecuta `docker compose stop mariadb` desde la raíz del clon. Los datos permanecen en el volumen; el siguiente `docker compose up -d mariadb` lo reutiliza. No hace falta eliminar volúmenes para repetir la demo.
-
-## Problemas habituales
-
-- `SDK location not found`: configura `ANDROID_HOME` o `local.properties` local, nunca versiones una ruta personal.
-- `503` en la API: el motor listado en `DB_ENGINES` no responde o le falta `ALUMNOS`; prueba primero `mariadb` exclusivamente.
-- La tabla no aparece en un volumen MariaDB anterior: el SQL de inicio solo se ejecuta en la creación inicial. Revisa los datos y aplica el SQL explícitamente.
-- JavaFX indica falta de conexión: comprueba `api.url`, `GESTOR_API_URL`, `/alumnos` y cortafuegos.
-- Android/Unity no muestran imagen: el ejemplo `Otter` tiene URL vacía; proporciona una URL real y autorizada para comprobar imágenes.
-- El prototipo usa otra API y otras tablas. Sus instrucciones están en `prototipo/README.md` y no son pasos de esta instalación.
-
-Continuar: [demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional).
+Continúa con [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional).

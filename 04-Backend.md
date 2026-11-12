@@ -1,81 +1,32 @@
-# Backend: API Alumnos
+# Backend y API principal
 
-La aplicación principal es `api/src/proyecto_reto1/main.py` (FastAPI). `main_tareas.py` es una práctica independiente con lista en memoria; sus rutas `/tareas` no pertenecen al Gestor Hogwarts. La API principal no implementa `/health`: para comprobarla sin consultar bases se usa `/openapi.json`; para comprobar bases se usa `/alumnos`.
+Entrada: `proyecto_reto1.main:app`. Swagger en `/docs`, contrato JSON en `/openapi.json`. Todos los clientes acceden por HTTP. Las rutas `/students` son alias de `/alumnos`.
 
-## Contrato HTTP implementado
+| Operación | Resultado esperado |
+|---|---|
+| `GET /health` | Identificación `reto=R01`, centrales, conectores y cola; estado general `ok` o `degraded`. |
+| `GET /connectors` | Estado y conteo de cada origen. |
+| `GET /connectors/h2/alumnos` | Lectura real de H2 sin confundirla con una consulta central. |
+| `POST /sync` | Importa snapshots; acepta `origenes` e `ids` para un caso selectivo. |
+| `GET /alumnos` | Activos desde MariaDB, con fallback SQLite. |
+| `GET /alumnos?lectura=sqlite` | Activos desde SQLite, manteniendo el origen. |
+| `GET /alumnos/{dni}` | Ficha y ETag; 404 si no existe o está inactiva. |
+| `GET /patronus` | Catálogo admitido para las altas y ediciones. |
+| `POST /alumnos` | 201; DNI, nombre y Patronus obligatorios. |
+| `PUT /alumnos/{dni}` | 200 con `version` o `If-Match`; 409 si quedó obsoleto. |
+| `DELETE /alumnos/{dni}` | 204 con versión; baja lógica para nuevos. |
+| `GET /alumnos/{dni}/sync` | Seguimiento individual del refresco. |
+| `GET /admin/refresh-queue` | Tareas pendientes o fallidas. |
+| `POST /admin/refresh-queue/{seq}/retry` | Relanza una tarea fallida. |
+| `POST /admin/retry` | Reintento administrativo global. |
+| `GET /admin/coherence` | Conteos, huellas y divergencias de ambas centrales. |
 
-| Método y ruta | Entrada y operación | Éxito | Errores relevantes |
-|---|---|---|---|
-| `GET /alumnos` | `nombre` opcional, prefijo 1–100 caracteres; agrega las fuentes activas. | 200, lista `Alumno[]` | 422 parámetro; 503 fuente fallida. |
-| `GET /alumnos/{dni}` | Busca en orden de fuentes, primera coincidencia. | 200, `Alumno` | 404 inexistente; 503 fuente fallida. |
-| `GET /patronus` | Consulta `PATRONUS_IMG` en MariaDB. | 200, lista `{nom_eng,url}` | 503 MariaDB ausente o fallida. |
-| `POST /alumnos` | JSON `AlumnoEntrada`; DNI único global, patronus validado; inserta en MariaDB. | 201, `Alumno` | 409 duplicado; 422 datos/patronus; 503 fuente fallida. |
-| `PUT /alumnos/{dni}` | JSON parcial con nombre, apellido, sexo, patronus o imagen; actualiza cada fuente donde exista. | 200, primer `Alumno` actualizado | 404 inexistente; 422 cuerpo/valores; 503 fuente fallida. |
-| `DELETE /alumnos/{dni}` | Borra el DNI de cada fuente donde exista. | 204, sin cuerpo | 404 inexistente; 503 fuente fallida. |
+Los ejemplos comunes usan **`Otter`**, presente en el catálogo inicial y en el seeder actual. Antes del alta, la demo consulta `/patronus`; no utiliza un nombre inventado ni traducido. El recorrido ejecutable está en [Demo funcional](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional) y es el mismo al que enlaza el README.
 
-`Alumno` devuelve `id`, `nombre`, `apellido`, `sexo`, `patronus`, `patronus_url`, `imagen` y `casa`. POST exige `id` (1–10) y `nombre` (1–100); el resto es opcional. `sexo` admite `H`, `M` o `S`. PUT no cambia `id`; el modelo rechaza `nombre: null` y cuerpos sin campos útiles. Los errores usan `detail` de FastAPI. No hay autenticación, autorización ni endpoints de métricas o auditoría en esta API.
+Validaciones: DNI de ocho cifras y letra mayúscula; nombre de 2–80 caracteres tras recortar espacios; sexo H/M/S o nulo; Patronus del catálogo en POST y PUT. Un histórico importado puede carecer de Patronus, aunque la semilla actual lo completa. PUT no permite cambiar ID, origen, tipo, casa ni activo.
 
-## Ejemplos reproducibles
+Errores: 409 duplicado o conflicto, 422 datos inválidos, 428 versión ausente, 503 dependencia necesaria no disponible. Un alta nueva requiere MariaDB; no se acepta como escritura pendiente en SQLite. Si un origen cae, la escritura dirigida a él se rechaza y no se ejecuta al recuperarlo.
 
-Con la [instalación MariaDB local](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/06-Ejecucion-del-Proyecto) y la API en `:8000`:
+Cada respuesta lleva `request-id`. `/health` ofrece latencias, conteos, ocupación y tareas fallidas; `/admin/coherence` compara también contenido mediante SHA-256. Estos mecanismos permiten explicar la demo, pero no constituyen una plataforma externa de monitorización ni alertas.
 
-```bash
-curl http://127.0.0.1:8000/openapi.json
-curl http://127.0.0.1:8000/alumnos
-curl 'http://127.0.0.1:8000/alumnos?nombre=Ada'
-curl http://127.0.0.1:8000/patronus
-curl -i -X POST http://127.0.0.1:8000/alumnos -H 'Content-Type: application/json' -d '{"id":"12345678Z","nombre":"Ada","apellido":"Demo","sexo":"M","patronus":"Otter"}'
-curl http://127.0.0.1:8000/alumnos/12345678Z
-curl -i -X PUT http://127.0.0.1:8000/alumnos/12345678Z -H 'Content-Type: application/json' -d '{"nombre":"Ada Editada"}'
-curl -i -X DELETE http://127.0.0.1:8000/alumnos/12345678Z
-```
-
-En PowerShell, usa `curl.exe` en lugar de `curl` para evitar alias de versiones antiguas. No repitas el POST con el mismo DNI sin borrarlo: responderá 409. Si `DB_ENGINES` contiene un motor sin esquema o no disponible, las lecturas responderán 503.
-
-## Flujo y límites
-
-`db/factory.py` crea repositorios por `DB_ENGINES`; `api/alumnos.py` contiene la lógica HTTP; los módulos `db/*.py` ejecutan SQL parametrizado. Los errores de conexión de las operaciones principales se registran y se transforman en 503, pero el detalle puede incluir el texto de la excepción original: se debe revisar antes de exponer la API. La consulta complementaria de `patronus_url` tiene otro tratamiento: si falla, registra un aviso y entrega la ficha con ese campo nulo. PUT/DELETE en varios motores no tienen transacción global; un fallo intermedio puede dejar una actualización parcial.
-
-```mermaid
-sequenceDiagram
-    participant C as Cliente
-    participant A as FastAPI y Pydantic
-    participant R as Repositorios activos
-    participant M as MariaDB
-    C->>A: POST /alumnos con JSON
-    A->>A: Validar tipos, longitudes y sexo
-    A->>R: Comprobar DNI en cada fuente
-    R-->>A: Existencia o error de conexión
-    A->>M: Validar patronus si se indicó
-    A->>M: INSERT y commit
-    M-->>A: Alumno creado
-    A-->>C: 201 y representación JSON
-```
-
-El diagrama representa el camino correcto. Un DNI existente termina con 409; un cuerpo inválido o un patronus desconocido, con 422; una fuente requerida inaccesible, con 503. En PUT, los campos omitidos se mantienen y las cadenas vacías de campos opcionales se normalizan a nulo; el nombre no admite nulo ni cadena vacía. El identificador es textual: no se comprueba una letra de control de DNI ni se exige un formato nacional.
-
-## Gestión de eventos y métricas
-
-Las operaciones de negocio se atienden durante la petición HTTP. No hay un bus de eventos, cola de mensajes ni tareas de procesamiento asíncrono en la API principal. `main_tareas.py` y el backend del prototipo son aplicaciones distintas y no aportan esas funciones a este servicio.
-
-| Señal | Tratamiento implementado | Dónde observarla |
-|---|---|---|
-| Petición HTTP y código de respuesta | Registro de acceso de Uvicorn al ejecutarlo con su configuración predeterminada. | Terminal que ejecuta la API. |
-| Fallo de consulta, escritura o validación del catálogo | `logging.getLogger(__name__)` y `logger.error`; normalmente termina en 503. | Salida de errores del proceso de la API. |
-| Fallo al completar la URL del patronus | `logger.warning`; la ficha sigue disponible con `patronus_url=null`. | Salida de errores del proceso de la API. |
-| Arranque, avisos y errores JavaFX | Clase `Registro`: consola y archivo `gestor-hogwarts.log` en el directorio de trabajo. | Consola y archivo local del cliente. |
-| Fallo de persistencia o verificación Android | Registro Logcat con etiqueta `R01-PERSISTENCE`. | Logcat de Android Studio. |
-
-La API no persiste una auditoría de altas, cambios y bajas; tampoco implementa contadores, histogramas de latencia, panel de métricas ni `/metrics`. JavaFX genera una cabecera `request-id`, pero el backend no la propaga ni la registra de forma correlacionada. La cantidad de alumnos y la fecha de verificación de Android describen datos y sincronización local, no una monitorización del servidor.
-
-El fichero JavaFX tampoco es una auditoría completa: registra arranque, configuración, avisos y fallos de red, pero no todas las operaciones correctas ni los errores HTTP. Las trazas conservan detalles originales sin un filtro general de datos sensibles. No debe afirmarse que los logs actuales permiten reconstruir toda la actividad.
-
-Para una comprobación manual de estado y duración desde Windows puede usarse:
-
-```powershell
-curl.exe -s -o NUL -w "HTTP %{http_code} | %{time_total} segundos\n" http://127.0.0.1:8000/alumnos
-```
-
-En Bash sustituye `curl.exe` por `curl` y `NUL` por `/dev/null`. Es una medición puntual desde el cliente; no se ha establecido un objetivo de rendimiento ni un resultado de carga. La evolución propuesta es registrar eventos estructurados con identificador de petición y medir peticiones, errores y latencia por ruta, según se recoge en [mejoras](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/08-Problemas-y-Mejoras).
-
-Continuar: [persistencia](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/05-Persistencia-de-Datos) · [demo](https://github.com/dm2-ethazi/Reto01-Omni3/wiki/07-Demo-Funcional).
+[Contrato HTTP y comandos de pruebas](https://github.com/dm2-ethazi/Reto01-Omni3/blob/main/api/README.md)
